@@ -7,7 +7,9 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageInfo;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -426,6 +428,20 @@ public class MainActivity extends Activity {
         }
         layout.addView(colorRow);
 
+        // GitHub update button
+        final String currentVersion = getCurrentVersionName();
+        layout.addView(makeLabel("Оновлення (версія " + currentVersion + "):"));
+        Button updateBtn = new Button(this);
+        updateBtn.setText("Перевірити оновлення з GitHub");
+        updateBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        updateBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                checkForUpdates(currentVersion);
+            }
+        });
+        layout.addView(updateBtn);
+
         new AlertDialog.Builder(this, AlertDialog.THEME_HOLO_DARK)
                 .setTitle(R.string.settings_title)
                 .setView(scroll)
@@ -452,6 +468,76 @@ public class MainActivity extends Activity {
                     }
                 })
                 .show();
+    }
+
+    private String getCurrentVersionName() {
+        try {
+            PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return info.versionName != null ? info.versionName : "1.0";
+        } catch (Exception e) {
+            return "1.0";
+        }
+    }
+
+    private void checkForUpdates(final String currentVersion) {
+        Toast.makeText(this, "Перевірка оновлень на GitHub…", Toast.LENGTH_SHORT).show();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    final UpdateChecker.ReleaseInfo info = UpdateChecker.fetchLatest();
+                    handler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (info == null) {
+                                Toast.makeText(MainActivity.this,
+                                        "Релізів на GitHub ще немає", Toast.LENGTH_SHORT).show();
+                                return;
+                            }
+                            if (UpdateChecker.isNewer(info.version, currentVersion)) {
+                                String msg = "Знайдено нову версію: " + info.tagName
+                                        + "\nПоточна: " + currentVersion;
+                                if (!info.notes.isEmpty()) {
+                                    msg += "\n\n" + info.notes;
+                                }
+                                new AlertDialog.Builder(MainActivity.this, AlertDialog.THEME_HOLO_DARK)
+                                        .setTitle("Доступне оновлення")
+                                        .setMessage(msg)
+                                        .setPositiveButton("Завантажити APK", new DialogInterface.OnClickListener() {
+                                            @Override
+                                            public void onClick(DialogInterface dialog, int which) {
+                                                openUrl(info.downloadUrl);
+                                            }
+                                        })
+                                        .setNegativeButton("Пізніше", null)
+                                        .show();
+                            } else {
+                                Toast.makeText(MainActivity.this,
+                                        "У вас остання версія (" + currentVersion + ")",
+                                        Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                    });
+                } catch (Exception e) {
+                    handler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            Toast.makeText(MainActivity.this,
+                                    "Не вдалося перевірити оновлення", Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                }
+            }
+        }).start();
+    }
+
+    private void openUrl(String url) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(this, "Не вдалося відкрити посилання", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private TextView makeLabel(String text) {
