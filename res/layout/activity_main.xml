@@ -64,42 +64,42 @@
                 android:singleLine="true" />
         </LinearLayout>
 
-        <!-- Large ambient weather in bottom-right corner: huge icon + temperature -->
-        <LinearLayout
+        <!-- Large weather in bottom-right corner: temp closer, higher, slightly overlapping icon -->
+        <FrameLayout
             android:id="@+id/weatherCorner"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="210dp"
+            android:layout_height="180dp"
             android:layout_gravity="bottom|right"
             android:layout_marginBottom="4dp"
-            android:layout_marginRight="12dp"
-            android:orientation="horizontal"
-            android:gravity="bottom"
-            android:paddingLeft="8dp"
-            android:paddingRight="4dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp"
+            android:layout_marginRight="10dp"
             android:clickable="true"
             android:focusable="true">
-
-            <TextView
-                android:id="@+id/tempText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginRight="6dp"
-                android:layout_marginBottom="18dp"
-                android:text="--°"
-                android:textColor="#CCFFFFFF"
-                android:textSize="38sp"
-                android:fontFamily="sans-serif-light"
-                android:includeFontPadding="false"
-                android:singleLine="true" />
 
             <com.phonebox.clock.WeatherIconView
                 android:id="@+id/weatherIcon"
                 android:layout_width="180dp"
                 android:layout_height="180dp"
+                android:layout_gravity="bottom|right"
                 android:alpha="0.92" />
-        </LinearLayout>
+
+            <TextView
+                android:id="@+id/tempText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|left"
+                android:layout_marginLeft="12dp"
+                android:layout_marginBottom="46dp"
+                android:text="--°"
+                android:textColor="#EEFFFFFF"
+                android:textSize="40sp"
+                android:fontFamily="sans-serif-light"
+                android:shadowColor="#CC000000"
+                android:shadowDx="0"
+                android:shadowDy="2"
+                android:shadowRadius="8"
+                android:includeFontPadding="false"
+                android:singleLine="true" />
+        </FrameLayout>
     </FrameLayout>
 
     <!-- Top-left subtle battery indicator -->
