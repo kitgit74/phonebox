@@ -232,15 +232,76 @@ public class MainActivity extends Activity {
         float widthDp = dm.widthPixels / dm.density;
         float heightDp = dm.heightPixels / dm.density;
 
-        // Huge full-screen clock across the whole landscape display
-        float timeSp = Math.min(widthDp * 0.27f, heightDp * 0.56f);
-        timeSp = Math.max(88f, Math.min(220f, timeSp));
+        // Initial sizing based on display metrics
+        float timeSp = Math.min(widthDp * 0.24f, heightDp * 0.44f);
+        timeSp = Math.max(64f, Math.min(190f, timeSp));
         timeText.setTextSize(TypedValue.COMPLEX_UNIT_SP, timeSp);
         secondsText.setTextSize(TypedValue.COMPLEX_UNIT_SP, timeSp * 0.28f);
-        dateText.setTextSize(TypedValue.COMPLEX_UNIT_SP, Math.max(16f, Math.min(28f, timeSp * 0.14f)));
 
-        float tempSp = Math.max(20f, Math.min(30f, heightDp * 0.068f));
+        float dateSp = Math.max(13f, Math.min(26f, heightDp * 0.056f));
+        dateText.setTextSize(TypedValue.COMPLEX_UNIT_SP, dateSp);
+
+        float tempSp = Math.max(18f, Math.min(28f, heightDp * 0.064f));
         tempText.setTextSize(TypedValue.COMPLEX_UNIT_SP, tempSp);
+
+        // Re-fit dynamically to the exact rendered screen dimensions
+        contentContainer.post(new Runnable() {
+            @Override
+            public void run() {
+                fitToContainer();
+            }
+        });
+    }
+
+    private void fitToContainer() {
+        int cw = contentContainer.getWidth();
+        int ch = contentContainer.getHeight();
+        if (cw <= 0 || ch <= 0) return;
+
+        float density = getResources().getDisplayMetrics().density;
+        float scaledDensity = getResources().getDisplayMetrics().scaledDensity;
+
+        // 1) Auto-scale weather corner to ~46% of actual screen height
+        int iconPx = Math.max(Math.round(90f * density), Math.min(Math.round(200f * density), Math.round(ch * 0.46f)));
+        int badgePx = Math.max(Math.round(44f * density), Math.round(iconPx * 0.38f));
+        android.view.ViewGroup.LayoutParams cornerLp = weatherCorner.getLayoutParams();
+        cornerLp.width = iconPx + Math.round(badgePx * 0.48f);
+        cornerLp.height = iconPx;
+        weatherCorner.setLayoutParams(cornerLp);
+
+        android.view.ViewGroup.LayoutParams iconLp = weatherIcon.getLayoutParams();
+        iconLp.width = iconPx;
+        iconLp.height = iconPx;
+        weatherIcon.setLayoutParams(iconLp);
+
+        android.widget.FrameLayout.LayoutParams tempLp =
+                (android.widget.FrameLayout.LayoutParams) tempText.getLayoutParams();
+        tempLp.width = badgePx;
+        tempLp.height = badgePx;
+        tempLp.bottomMargin = Math.round(iconPx * 0.09f);
+        tempLp.leftMargin = Math.round(badgePx * 0.14f);
+        tempText.setLayoutParams(tempLp);
+        tempText.setTextSize(TypedValue.COMPLEX_UNIT_PX, badgePx * 0.38f);
+
+        // 2) Fit clock so time + date always stay cleanly inside screen height and width
+        float maxTimeWidth = cw * 0.80f;
+        float maxTimePx = Math.min(ch * 0.46f, maxTimeWidth / 2.65f);
+        float timePx = Math.max(48f * density, Math.min(200f * scaledDensity, maxTimePx));
+        timeText.setTextSize(TypedValue.COMPLEX_UNIT_PX, timePx);
+        secondsText.setTextSize(TypedValue.COMPLEX_UNIT_PX, timePx * 0.28f);
+
+        // 3) Measure actual Ukrainian date text and shrink if needed so it never clips
+        float maxDateWidth = cw * 0.82f;
+        float datePx = Math.max(13f * scaledDensity, Math.min(28f * scaledDensity, ch * 0.068f));
+        String sample = "понеділок, 28 листопада";
+        String current = dateText.getText() != null ? dateText.getText().toString() : sample;
+        String longest = current.length() > sample.length() ? current : sample;
+        dateText.setTextSize(TypedValue.COMPLEX_UNIT_PX, datePx);
+        float measured = dateText.getPaint().measureText(longest);
+        if (measured > maxDateWidth && measured > 0f) {
+            datePx = Math.max(12f * scaledDensity, datePx * (maxDateWidth / measured));
+            dateText.setTextSize(TypedValue.COMPLEX_UNIT_PX, datePx);
+        }
     }
 
     private void applyPreferences() {
