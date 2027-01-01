@@ -44,15 +44,15 @@ public class Prefs {
     }
 
     public String getCity() {
-        return sp.getString(KEY_CITY, "Київ");
+        return sp.getString(KEY_CITY, "Calcroci di Camponogara");
     }
 
     public double getLat() {
-        return Double.longBitsToDouble(sp.getLong(KEY_LAT, Double.doubleToRawLongBits(50.4501)));
+        return Double.longBitsToDouble(sp.getLong(KEY_LAT, Double.doubleToRawLongBits(45.3851)));
     }
 
     public double getLon() {
-        return Double.longBitsToDouble(sp.getLong(KEY_LON, Double.doubleToRawLongBits(30.5234)));
+        return Double.longBitsToDouble(sp.getLong(KEY_LON, Double.doubleToRawLongBits(12.0975)));
     }
 
     public void setLocation(String city, double lat, double lon) {
@@ -64,7 +64,7 @@ public class Prefs {
     }
 
     public boolean isShowSeconds() {
-        return sp.getBoolean(KEY_SHOW_SECONDS, true);
+        return sp.getBoolean(KEY_SHOW_SECONDS, false);
     }
 
     public void setShowSeconds(boolean show) {
