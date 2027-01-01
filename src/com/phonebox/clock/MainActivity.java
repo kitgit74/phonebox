@@ -44,14 +44,14 @@ public class MainActivity extends Activity {
     };
 
     private static final String[][] PRESET_CITIES = new String[][] {
+            { "Calcroci di Camponogara", "45.3851", "12.0975" },
             { "Київ", "50.4501", "30.5234" },
             { "Львів", "49.8397", "24.0297" },
             { "Одеса", "46.4825", "30.7233" },
+            { "Venezia", "45.4408", "12.3155" },
+            { "Padova", "45.4064", "11.8768" },
             { "Харків", "49.9935", "36.2304" },
-            { "Дніпро", "48.4647", "35.0462" },
-            { "Івано-Франківськ", "48.9226", "24.7111" },
-            { "Вінниця", "49.2331", "28.4682" },
-            { "Запоріжжя", "47.8388", "35.1396" }
+            { "Івано-Франківськ", "48.9226", "24.7111" }
     };
 
     private Prefs prefs;
@@ -62,13 +62,9 @@ public class MainActivity extends Activity {
     private TextView timeText;
     private TextView secondsText;
     private TextView dateText;
-    private View weatherCard;
-    private TextView cityText;
+    private View weatherCorner;
     private WeatherIconView weatherIcon;
     private TextView tempText;
-    private TextView conditionText;
-    private TextView detailsText;
-    private TextView updatedText;
     private TextView batteryText;
     private TextView settingsBtn;
 
@@ -135,13 +131,9 @@ public class MainActivity extends Activity {
         timeText = (TextView) findViewById(R.id.timeText);
         secondsText = (TextView) findViewById(R.id.secondsText);
         dateText = (TextView) findViewById(R.id.dateText);
-        weatherCard = findViewById(R.id.weatherCard);
-        cityText = (TextView) findViewById(R.id.cityText);
+        weatherCorner = findViewById(R.id.weatherCorner);
         weatherIcon = (WeatherIconView) findViewById(R.id.weatherIcon);
         tempText = (TextView) findViewById(R.id.tempText);
-        conditionText = (TextView) findViewById(R.id.conditionText);
-        detailsText = (TextView) findViewById(R.id.detailsText);
-        updatedText = (TextView) findViewById(R.id.updatedText);
         batteryText = (TextView) findViewById(R.id.batteryText);
         settingsBtn = (TextView) findViewById(R.id.settingsBtn);
 
@@ -153,7 +145,7 @@ public class MainActivity extends Activity {
             renderWeather(cached);
         }
 
-        weatherCard.setOnClickListener(new View.OnClickListener() {
+        weatherCorner.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 refreshWeather(true);
@@ -238,24 +230,23 @@ public class MainActivity extends Activity {
         float widthDp = dm.widthPixels / dm.density;
         float heightDp = dm.heightPixels / dm.density;
 
-        // Scale clock nicely for small 480p phones up to 1080p/1440p phones
-        float timeSp = Math.min(widthDp * 0.165f, heightDp * 0.34f);
-        timeSp = Math.max(54f, Math.min(138f, timeSp));
+        // Huge full-screen clock across the whole landscape display
+        float timeSp = Math.min(widthDp * 0.27f, heightDp * 0.56f);
+        timeSp = Math.max(88f, Math.min(220f, timeSp));
         timeText.setTextSize(TypedValue.COMPLEX_UNIT_SP, timeSp);
-        secondsText.setTextSize(TypedValue.COMPLEX_UNIT_SP, timeSp * 0.32f);
-        dateText.setTextSize(TypedValue.COMPLEX_UNIT_SP, Math.max(15f, Math.min(28f, timeSp * 0.22f)));
+        secondsText.setTextSize(TypedValue.COMPLEX_UNIT_SP, timeSp * 0.28f);
+        dateText.setTextSize(TypedValue.COMPLEX_UNIT_SP, Math.max(16f, Math.min(28f, timeSp * 0.14f)));
 
-        float tempSp = Math.max(28f, Math.min(52f, timeSp * 0.44f));
+        float tempSp = Math.max(20f, Math.min(30f, heightDp * 0.068f));
         tempText.setTextSize(TypedValue.COMPLEX_UNIT_SP, tempSp);
     }
 
     private void applyPreferences() {
         int color = prefs.getClockColor();
         timeText.setTextColor(color);
-        secondsText.setTextColor(withAlpha(color, 0x99));
-        dateText.setTextColor(withAlpha(color, 0xB8));
-        tempText.setTextColor(color);
-        cityText.setText(prefs.getCity());
+        secondsText.setTextColor(withAlpha(color, 0x88));
+        dateText.setTextColor(withAlpha(color, 0x88));
+        tempText.setTextColor(withAlpha(color, 0xCC));
         secondsText.setVisibility(prefs.isShowSeconds() ? View.VISIBLE : View.GONE);
         applyBrightness(prefs.getBrightness());
     }
@@ -291,9 +282,6 @@ public class MainActivity extends Activity {
     private void refreshWeather(final boolean showFeedback) {
         if (isFetchingWeather) return;
         isFetchingWeather = true;
-        if (showFeedback) {
-            conditionText.setText(getString(R.string.weather_loading));
-        }
 
         final double lat = prefs.getLat();
         final double lon = prefs.getLon();
@@ -310,7 +298,10 @@ public class MainActivity extends Activity {
                             isFetchingWeather = false;
                             renderWeather(data);
                             if (showFeedback) {
-                                Toast.makeText(MainActivity.this, "Погоду оновлено", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(MainActivity.this,
+                                        prefs.getCity() + ": " + Math.round(data.temperature) + "° "
+                                                + WeatherData.describeCode(data.weatherCode, data.isDay),
+                                        Toast.LENGTH_SHORT).show();
                             }
                         }
                     });
@@ -319,9 +310,6 @@ public class MainActivity extends Activity {
                         @Override
                         public void run() {
                             isFetchingWeather = false;
-                            if (prefs.loadCachedWeather() == null) {
-                                conditionText.setText(getString(R.string.weather_error));
-                            }
                             if (showFeedback) {
                                 Toast.makeText(MainActivity.this, "Не вдалося оновити погоду", Toast.LENGTH_SHORT).show();
                             }
@@ -333,23 +321,10 @@ public class MainActivity extends Activity {
     }
 
     private void renderWeather(WeatherData data) {
-        cityText.setText(prefs.getCity());
         long tempRounded = Math.round(data.temperature);
         String sign = tempRounded > 0 ? "+" : "";
         tempText.setText(sign + tempRounded + "°");
         weatherIcon.setWeather(data.weatherCode, data.isDay);
-        conditionText.setText(WeatherData.describeCode(data.weatherCode, data.isDay));
-
-        long minR = Math.round(data.tempMin);
-        long maxR = Math.round(data.tempMax);
-        long windR = Math.round(data.windSpeedMs);
-        detailsText.setText("↑" + (maxR > 0 ? "+" : "") + maxR + "°  ↓"
-                + (minR > 0 ? "+" : "") + minR + "°  ·  " + windR + " м/с");
-
-        Calendar cal = Calendar.getInstance();
-        cal.setTimeInMillis(data.updatedAtMillis);
-        updatedText.setText(String.format(Locale.US, "оновлено %02d:%02d",
-                cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE)));
     }
 
     private void showSettingsDialog() {
@@ -378,7 +353,8 @@ public class MainActivity extends Activity {
         for (int i = 0; i < PRESET_CITIES.length; i++) {
             final String name = PRESET_CITIES[i][0];
             Button b = new Button(this);
-            b.setText(name.equals("Івано-Франківськ") ? "Ів.-Фр." : name);
+            b.setText(name.equals("Calcroci di Camponogara") ? "Calcroci"
+                    : name.equals("Івано-Франківськ") ? "Ів.-Фр." : name);
             b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
@@ -495,7 +471,6 @@ public class MainActivity extends Activity {
                 prefs.setLocation(preset[0],
                         Double.parseDouble(preset[1]),
                         Double.parseDouble(preset[2]));
-                cityText.setText(preset[0]);
                 refreshWeather(true);
                 return;
             }
@@ -512,7 +487,6 @@ public class MainActivity extends Activity {
                         public void run() {
                             if (found != null) {
                                 prefs.setLocation(found.name, found.lat, found.lon);
-                                cityText.setText(found.name);
                                 refreshWeather(true);
                             } else {
                                 Toast.makeText(MainActivity.this,
