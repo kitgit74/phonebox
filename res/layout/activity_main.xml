@@ -84,19 +84,17 @@
 
             <TextView
                 android:id="@+id/tempText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="68dp"
+                android:layout_height="68dp"
                 android:layout_gravity="bottom|left"
-                android:layout_marginLeft="12dp"
-                android:layout_marginBottom="46dp"
+                android:layout_marginLeft="10dp"
+                android:layout_marginBottom="16dp"
+                android:background="@drawable/temp_circle"
+                android:gravity="center"
                 android:text="--°"
-                android:textColor="#EEFFFFFF"
-                android:textSize="40sp"
+                android:textColor="#F2FFFFFF"
+                android:textSize="26sp"
                 android:fontFamily="sans-serif-light"
-                android:shadowColor="#CC000000"
-                android:shadowDx="0"
-                android:shadowDy="2"
-                android:shadowRadius="8"
                 android:includeFontPadding="false"
                 android:singleLine="true" />
         </FrameLayout>
