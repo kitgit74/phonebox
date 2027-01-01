@@ -3,8 +3,14 @@
     android:id="@+id/rootContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
+    android:background="#040712"
     android:keepScreenOn="true">
+
+    <!-- Flowing glowing aurora/wave background -->
+    <com.phonebox.clock.AuroraBgView
+        android:id="@+id/auroraBg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 
     <!-- Main burn-in-shifted content -->
     <FrameLayout
@@ -12,7 +18,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <!-- Full-screen centered clock with safe padding so date always fits -->
+        <!-- Full-screen bold glowing clock + clean date line -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -20,8 +26,8 @@
             android:gravity="center"
             android:paddingLeft="20dp"
             android:paddingRight="20dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="18dp">
+            android:paddingTop="6dp"
+            android:paddingBottom="10dp">
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -34,9 +40,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="00:00"
-                    android:textColor="#FFFFFF"
-                    android:textSize="120sp"
-                    android:fontFamily="sans-serif-light"
+                    android:textColor="#F2FBFF"
+                    android:textSize="140sp"
+                    android:textStyle="bold"
+                    android:shadowColor="#9980DEEA"
+                    android:shadowDx="0"
+                    android:shadowDy="0"
+                    android:shadowRadius="18"
                     android:includeFontPadding="false"
                     android:singleLine="true" />
 
@@ -45,11 +55,15 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="10dp"
-                    android:layout_marginBottom="12dp"
+                    android:layout_marginBottom="16dp"
                     android:text="00"
-                    android:textColor="#88FFFFFF"
-                    android:textSize="34sp"
-                    android:fontFamily="sans-serif-light"
+                    android:textColor="#AAFFFFFF"
+                    android:textSize="36sp"
+                    android:textStyle="bold"
+                    android:shadowColor="#6680DEEA"
+                    android:shadowDx="0"
+                    android:shadowDy="0"
+                    android:shadowRadius="10"
                     android:includeFontPadding="false"
                     android:singleLine="true" />
             </LinearLayout>
@@ -58,48 +72,52 @@
                 android:id="@+id/dateText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="п'ятниця, 1 січня"
-                android:textColor="#A0FFFFFF"
-                android:textSize="20sp"
-                android:fontFamily="sans-serif-light"
+                android:layout_marginTop="4dp"
+                android:text="П'ятниця • 1 січня"
+                android:textColor="#E6FFFFFF"
+                android:textSize="22sp"
+                android:shadowColor="#88000000"
+                android:shadowDx="0"
+                android:shadowDy="2"
+                android:shadowRadius="6"
                 android:singleLine="true" />
         </LinearLayout>
 
-        <!-- Large weather in bottom-right corner: temp closer, higher, slightly overlapping icon -->
-        <FrameLayout
+        <!-- Frosted glass weather pill in bottom-right corner -->
+        <LinearLayout
             android:id="@+id/weatherCorner"
-            android:layout_width="210dp"
-            android:layout_height="180dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_gravity="bottom|right"
-            android:layout_marginBottom="4dp"
-            android:layout_marginRight="10dp"
+            android:layout_marginBottom="16dp"
+            android:layout_marginRight="20dp"
+            android:background="@drawable/weather_glass"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingLeft="14dp"
+            android:paddingRight="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
             android:clickable="true"
             android:focusable="true">
 
             <com.phonebox.clock.WeatherIconView
                 android:id="@+id/weatherIcon"
-                android:layout_width="180dp"
-                android:layout_height="180dp"
-                android:layout_gravity="bottom|right"
-                android:alpha="0.92" />
+                android:layout_width="48dp"
+                android:layout_height="48dp" />
 
             <TextView
                 android:id="@+id/tempText"
-                android:layout_width="68dp"
-                android:layout_height="68dp"
-                android:layout_gravity="bottom|left"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:layout_marginLeft="10dp"
-                android:layout_marginBottom="16dp"
-                android:background="@drawable/temp_circle"
-                android:gravity="center"
                 android:text="--°"
-                android:textColor="#F2FFFFFF"
-                android:textSize="26sp"
-                android:fontFamily="sans-serif-light"
+                android:textColor="#FFFFFFFF"
+                android:textSize="28sp"
+                android:textStyle="bold"
                 android:includeFontPadding="false"
                 android:singleLine="true" />
-        </FrameLayout>
+        </LinearLayout>
     </FrameLayout>
 
     <!-- Top-left subtle battery indicator -->
@@ -108,10 +126,10 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="top|left"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="12dp"
         android:layout_marginLeft="18dp"
         android:text=""
-        android:textColor="#55FFFFFF"
+        android:textColor="#66FFFFFF"
         android:textSize="13sp"
         android:singleLine="true" />
 
@@ -126,7 +144,7 @@
         android:background="@drawable/btn_circle"
         android:gravity="center"
         android:text="⚙"
-        android:textColor="#88FFFFFF"
+        android:textColor="#99FFFFFF"
         android:textSize="17sp"
         android:clickable="true"
         android:focusable="true" />
