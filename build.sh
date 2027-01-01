@@ -57,6 +57,9 @@ if [ ! -f "$PROJECT_DIR/debug.keystore" ]; then
     -dname "CN=PhoneboxClock,O=Android,C=US" >/dev/null 2>&1
 fi
 
+VERSION_NAME="$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' "$PROJECT_DIR/AndroidManifest.xml" | head -n 1)"
+APK_NAME="PhoneboxClock-v${VERSION_NAME:-dev}.apk"
+
 JAVA_HOME="$(dirname "$JAVA_BIN")" PATH="$JAVA_BIN:$PATH" \
   "$BUILD_TOOLS/apksigner" sign \
   --ks "$PROJECT_DIR/debug.keystore" \
@@ -65,8 +68,8 @@ JAVA_HOME="$(dirname "$JAVA_BIN")" PATH="$JAVA_BIN:$PATH" \
   --ks-key-alias androiddebugkey \
   --v1-signing-enabled true \
   --v2-signing-enabled true \
-  --out "$BUILD_DIR/PhoneboxClock.apk" \
+  --out "$BUILD_DIR/$APK_NAME" \
   "$BUILD_DIR/aligned.apk"
 
-echo "Done! APK ready at: $BUILD_DIR/PhoneboxClock.apk"
-ls -lh "$BUILD_DIR/PhoneboxClock.apk"
+echo "Done! APK ready at: $BUILD_DIR/$APK_NAME"
+ls -lh "$BUILD_DIR/$APK_NAME"
