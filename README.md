@@ -1,7 +1,7 @@
 # Phonebox Clock (Годинник)
 
 ## Завантажити готовий APK
-- **[Скачати PhoneboxClock-v1.2.apk (~33 КБ, Android 4.1+)](https://github.com/kitgit74/phonebox/releases/download/v1.2/PhoneboxClock-v1.2.apk)**
+- **[Скачати PhoneboxClock-v1.3.apk (~35 КБ, Android 4.1+)](https://github.com/kitgit74/phonebox/releases/download/v1.3/PhoneboxClock-v1.3.apk)**
 
 Легкий настільний Android-додаток (годинник на весь екран + велика іконка погоди в кутку) для старих телефонів у горизонтальній орієнтації.
 
