@@ -37,7 +37,7 @@ public class MainActivity extends Activity {
     private static final long BURN_IN_SHIFT_MS = 60L * 1000L; // 1 min
 
     private static final String[] DAYS_UK = new String[] {
-            "неділя", "понеділок", "вівторок", "середа", "четвер", "п'ятниця", "субота"
+            "Неділя", "Понеділок", "Вівторок", "Середа", "Четвер", "П'ятниця", "Субота"
     };
 
     private static final String[] MONTHS_UK = new String[] {
@@ -261,39 +261,27 @@ public class MainActivity extends Activity {
         float density = getResources().getDisplayMetrics().density;
         float scaledDensity = getResources().getDisplayMetrics().scaledDensity;
 
-        // 1) Auto-scale weather corner to ~46% of actual screen height
-        int iconPx = Math.max(Math.round(90f * density), Math.min(Math.round(200f * density), Math.round(ch * 0.46f)));
-        int badgePx = Math.max(Math.round(44f * density), Math.round(iconPx * 0.38f));
-        android.view.ViewGroup.LayoutParams cornerLp = weatherCorner.getLayoutParams();
-        cornerLp.width = iconPx + Math.round(badgePx * 0.48f);
-        cornerLp.height = iconPx;
-        weatherCorner.setLayoutParams(cornerLp);
-
+        // 1) Auto-scale frosted glass weather pill gently relative to screen height
+        int iconPx = Math.max(Math.round(36f * density), Math.min(Math.round(62f * density), Math.round(ch * 0.145f)));
         android.view.ViewGroup.LayoutParams iconLp = weatherIcon.getLayoutParams();
         iconLp.width = iconPx;
         iconLp.height = iconPx;
         weatherIcon.setLayoutParams(iconLp);
 
-        android.widget.FrameLayout.LayoutParams tempLp =
-                (android.widget.FrameLayout.LayoutParams) tempText.getLayoutParams();
-        tempLp.width = badgePx;
-        tempLp.height = badgePx;
-        tempLp.bottomMargin = Math.round(iconPx * 0.09f);
-        tempLp.leftMargin = Math.round(badgePx * 0.14f);
-        tempText.setLayoutParams(tempLp);
-        tempText.setTextSize(TypedValue.COMPLEX_UNIT_PX, badgePx * 0.38f);
+        float tempPx = Math.max(20f * scaledDensity, Math.min(34f * scaledDensity, ch * 0.08f));
+        tempText.setTextSize(TypedValue.COMPLEX_UNIT_PX, tempPx);
 
-        // 2) Fit clock so time + date always stay cleanly inside screen height and width
-        float maxTimeWidth = cw * 0.80f;
-        float maxTimePx = Math.min(ch * 0.46f, maxTimeWidth / 2.65f);
-        float timePx = Math.max(48f * density, Math.min(200f * scaledDensity, maxTimePx));
+        // 2) Huge bold glowing clock filling the width cleanly with room for date
+        float maxTimeWidth = cw * 0.88f;
+        float maxTimePx = Math.min(ch * 0.56f, maxTimeWidth / 2.68f);
+        float timePx = Math.max(54f * density, Math.min(240f * scaledDensity, maxTimePx));
         timeText.setTextSize(TypedValue.COMPLEX_UNIT_PX, timePx);
-        secondsText.setTextSize(TypedValue.COMPLEX_UNIT_PX, timePx * 0.28f);
+        secondsText.setTextSize(TypedValue.COMPLEX_UNIT_PX, timePx * 0.25f);
 
-        // 3) Measure actual Ukrainian date text and shrink if needed so it never clips
-        float maxDateWidth = cw * 0.82f;
-        float datePx = Math.max(13f * scaledDensity, Math.min(28f * scaledDensity, ch * 0.068f));
-        String sample = "понеділок, 28 листопада";
+        // 3) Measure actual Ukrainian date text ("П'ятниця • 1 січня") and shrink if needed
+        float maxDateWidth = cw * 0.68f;
+        float datePx = Math.max(14f * scaledDensity, Math.min(28f * scaledDensity, ch * 0.072f));
+        String sample = "Понеділок • 28 листопада";
         String current = dateText.getText() != null ? dateText.getText().toString() : sample;
         String longest = current.length() > sample.length() ? current : sample;
         dateText.setTextSize(TypedValue.COMPLEX_UNIT_PX, datePx);
@@ -307,9 +295,9 @@ public class MainActivity extends Activity {
     private void applyPreferences() {
         int color = prefs.getClockColor();
         timeText.setTextColor(color);
-        secondsText.setTextColor(withAlpha(color, 0x88));
-        dateText.setTextColor(withAlpha(color, 0x88));
-        tempText.setTextColor(withAlpha(color, 0xCC));
+        secondsText.setTextColor(withAlpha(color, 0xB0));
+        dateText.setTextColor(withAlpha(color, 0xE6));
+        tempText.setTextColor(color);
         secondsText.setVisibility(prefs.isShowSeconds() ? View.VISIBLE : View.GONE);
         applyBrightness(prefs.getBrightness());
     }
@@ -338,7 +326,7 @@ public class MainActivity extends Activity {
         int day = cal.get(Calendar.DAY_OF_MONTH);
         int month = cal.get(Calendar.MONTH);
         if (dow >= 0 && dow < DAYS_UK.length && month >= 0 && month < MONTHS_UK.length) {
-            dateText.setText(DAYS_UK[dow] + ", " + day + " " + MONTHS_UK[month]);
+            dateText.setText(DAYS_UK[dow] + " • " + day + " " + MONTHS_UK[month]);
         }
     }
 
